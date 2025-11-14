@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Ventas</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo">✓</div>
+                    <h1>Simulador de Ventas</h1>
+                </div>
+                <p class="subtitle">Herramienta para calcular costos de matricula y opciones de financiamiento para estudiantes</p>
+                <div class="header-actions">
+                    <button class="btn btn-outline" onclick="clearForm()">Limpiar</button>
+                    <button class="btn btn-outline" onclick="saveData()">Guardar</button>
+                    <button class="btn btn-primary" onclick="compareOptions()">Comparar</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="content-grid">
+                <aside class="sidebar">
+                    <!-- Información del Estudiante -->
+                    <div class="student-info-card">
+                        <h3>Información del Estudiante</h3>
+                        
+                        <div class="form-group">
+                            <label for="nombre">Nombre del Estudiante</label>
+                            <input 
+                                type="text" 
+                                id="nombre"
+                                placeholder="Ingresa el nombre completo"
+                                class="form-input">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="telefono">Teléfono</label>
+                            <input 
+                                type="tel" 
+                                id="telefono"
+                                placeholder="Ingresa el número de teléfono"
+                                class="form-input">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="correo">Correo Electrónico</label>
+                            <input 
+                                type="email" 
+                                id="correo"
+                                placeholder="Ingresa el correo electrónico"
+                                class="form-input">
+                        </div>
+                    </div>
+
+                    <!-- Configuración de Simulación -->
+                    <div class="config-card">
+                        <h3>Configuración de Simulación</h3>
+                        
+                        <div class="form-group">
+                            <label>Modalidad</label>
+                            <div class="button-group">
+                                <button 
+                                    type="button"
+                                    class="btn-modalidad active"
+                                    id="btn-virtual"
+                                    onclick="setModalidad('virtual')">
+                                    💻 VIRTUAL
+                                </button>
+                                <button 
+                                    type="button"
+                                    class="btn-modalidad"
+                                    id="btn-presencial"
+                                    onclick="setModalidad('presencial')">
+                                    🏢 PRESENCIAL
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Nivel Académico</label>
+                            <div class="radio-group">
+                                <label class="radio-label">
+                                    <input 
+                                        type="radio" 
+                                        name="nivel"
+                                        value="tecnico"
+                                        checked
+                                        onchange="updateCalculation()">
+                                    <span class="radio-custom"></span>
+                                    TÉCNICO
+                                </label>
+                                <label class="radio-label">
+                                    <input 
+                                        type="radio" 
+                                        name="nivel"
+                                        value="tecnologico"
+                                        onchange="updateCalculation()">
+                                    <span class="radio-custom"></span>
+                                    TECNOLÓGICO
+                                </label>
+                                <label class="radio-label">
+                                    <input 
+                                        type="radio" 
+                                        name="nivel"
+                                        value="profesional"
+                                        onchange="updateCalculation()">
+                                    <span class="radio-custom"></span>
+                                    PROFESIONAL
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="programa">Seleccionar Programa</label>
+                            <select 
+                                id="programa"
+                                class="form-select"
+                                onchange="updateCalculation()">
+                                <option value="">Seleccione un programa</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="descuento">Porcentaje de Descuento: <span id="descuento-value">50</span>%</label>
+                            <input 
+                                type="range" 
+                                id="descuento"
+                                min="0" 
+                                max="50" 
+                                step="1"
+                                value="50"
+                                class="range-slider"
+                                oninput="updateDescuentoValue(); updateCalculation()">
+                            <div class="range-info">
+                                <span>0%</span>
+                                <span>50%</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cuotas">Número de Cuotas: <span id="cuotas-value">4</span></label>
+                            <input 
+                                type="range" 
+                                id="cuotas"
+                                min="1" 
+                                max="12" 
+                                step="1"
+                                value="4"
+                                class="range-slider"
+                                oninput="updateCuotasValue(); updateCalculation()">
+                            <div class="range-info">
+                                <span>1 cuota</span>
+                                <span>12 cuotas</span>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+                
+                <section class="results-section">
+                    <div class="results-container">
+                        <div class="simulator-header">
+                            <h2 id="simulator-title">SIMULADOR TÉCNICO</h2>
+                        </div>
+
+                        <div id="results-content" class="results-content" style="display: none;">
+                            <div class="program-info">
+                                <div class="program-badge" id="program-badge">TÉCNICO</div>
+                                <h3 id="program-name">Seleccione un programa</h3>
+                            </div>
+
+                            <div class="financial-summary">
+                                <div class="summary-row">
+                                    <span>Nivel</span>
+                                    <span id="nivel-display">TÉCNICO</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>NETO</span>
+                                    <span id="valor-neto">$0</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Total Beca (con inglés, con seguro)</span>
+                                    <span id="ahorro-total">$0</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Porcentaje de descuento</span>
+                                    <span id="descuento-aplicado">0%</span>
+                                </div>
+                                <div class="summary-row total-row">
+                                    <span>TOTAL (total con descuento, seguro, inglés)</span>
+                                    <span class="total-amount" id="valor-total">$0</span>
+                                </div>
+                            </div>
+
+                            <div class="payment-details">
+                                <div class="payment-header">
+                                    <span>Título</span>
+                                    <span id="program-title">Seleccione un programa</span>
+                                </div>
+                                <div class="payment-header">
+                                    <span>Modalidad</span>
+                                    <span id="modalidad-display">VIRTUAL</span>
+                                </div>
+                                <div class="payment-header">
+                                    <span>Semestres</span>
+                                    <span id="semestres-display">4 de 3</span>
+                                </div>
+                            </div>
+
+                            <div class="savings-info">
+                                <div class="savings-item">
+                                    <span>Ahorro para pago total</span>
+                                    <span class="savings-amount" id="ahorro-pago-total">$0</span>
+                                </div>
+                                <div class="savings-item">
+                                    <span>Ahorro para pago financiado</span>
+                                    <span class="savings-amount" id="ahorro-pago-financiado">$0</span>
+                                </div>
+                            </div>
+
+                            <div class="payment-table">
+                                <div class="table-header">
+                                    <div class="cun-logo">CUN</div>
+                                    <div class="order-info">Valor Orden $ <span id="orden-valor">0</span></div>
+                                </div>
+                                
+                                <div class="table-content">
+                                    <div class="table-left">
+                                        <div class="table-row">
+                                            <span>VALOR DE LA MATRICULA</span>
+                                            <span id="valor-matricula">$ 0</span>
+                                        </div>
+                                        <div class="table-row">
+                                            <span>VALOR TOTAL A PAGAR</span>
+                                            <span id="valor-total-pagar">$ 0</span>
+                                        </div>
+                                        <div class="table-row">
+                                            <span>PORCENTAJE CUOTA INICIAL</span>
+                                            <span id="porcentaje-cuota">30%</span>
+                                        </div>
+                                        <div class="table-row highlight">
+                                            <span>CUOTA INICIAL</span>
+                                            <span id="cuota-inicial">$ 0</span>
+                                        </div>
+                                        <div class="table-row">
+                                            <span>VALOR A FINANCIAR</span>
+                                            <span id="valor-financiar">$ 0</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="table-right">
+                                        <div class="table-row">
+                                            <span>CUOTAS</span>
+                                            <span id="numero-cuotas">4</span>
+                                        </div>
+                                        <div class="payment-schedule-header">
+                                            <span>CRONOGRAMA DE PAGOS</span>
+                                        </div>
+                                        <div class="payment-schedule" id="cronograma-pagos">
+                                            <!-- Se llena dinámicamente -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="support-section">
+                                <div class="support-header">
+                                    Apoyo para bajar las ofertas a tus aspirantes
+                                </div>
+                                <div class="support-content">
+                                    <p>Hoy tenemos una alternativa mucho más atractiva a nivel económico que te quiero compartir, lo que buscamos es motivarte para evitar que pierdas ese impulso de estudiar ahora. Esto no quiere decir que desmejore algo de lo que ya te comente en tu plan académico, por lo que tendrías un auxilio educativo del <span id="descuento-texto">50</span>%.</p>
+                                    <p class="highlight-text">
+                                        <strong>Esto quiere decir que tu matricula pasa de <span id="precio-original">$0</span> a <span id="precio-final">$0</span> ahorrándote <span id="ahorro-final">$0</span></strong>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="no-results" class="no-results">
+                            <p>Selecciona un programa para ver los resultados de la simulación</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
